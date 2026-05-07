@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block page_sub %}Overview of all support tickets{% endblock %}
+
+{% block content %}
+
+<!-- ── Stat cards ── -->
+<div class="row g-3 mb-4">
+
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-icon" style="background:rgba(59,130,246,0.15); color:#93c5fd;">
+        <i class="bi bi-ticket-perforated"></i>
+      </div>
+      <div>
+        <div class="stat-label">Total Tickets</div>
+        <div class="stat-value" style="color:var(--text-primary);">{{ stats.total }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-icon" style="background:rgba(59,130,246,0.15); color:#93c5fd;">
+        <i class="bi bi-circle"></i>
+      </div>
+      <div>
+        <div class="stat-label">Open</div>
+        <div class="stat-value" style="color:#93c5fd;">{{ stats.open }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-icon" style="background:rgba(245,158,11,0.15); color:#fcd34d;">
+        <i class="bi bi-arrow-repeat"></i>
+      </div>
+      <div>
+        <div class="stat-label">In Progress</div>
+        <div class="stat-value" style="color:#fcd34d;">{{ stats.in_progress }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="stat-icon" style="background:rgba(239,68,68,0.15); color:#fca5a5;">
+        <i class="bi bi-exclamation-triangle"></i>
+      </div>
+      <div>
+        <div class="stat-label">High Priority</div>
+        <div class="stat-value" style="color:#fca5a5;">{{ stats.high_priority }}</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ── Bottom row: Recent tickets + Category breakdown ── -->
+<div class="row g-3">
+
+  <!-- Recent tickets -->
+  <div class="col-xl-8">
+    <div class="card">
+      <div class="card-header">
+        <i class="bi bi-clock-history" style="color:var(--accent)"></i>
+        Recent Tickets
+        <a href="{{ url_for('ticket_list') }}"
+           class="btn btn-outline btn-xs ms-auto">View all</a>
+      </div>
+      <div class="card-body" style="padding:0;">
+        {% if stats.recent %}
+          <table class="ticket-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Title</th>
+                <th>Priority</th>
+                <th>Status</th>
+                <th>Category</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for t in stats.recent %}
+              <tr>
+                <td class="ticket-id">#{{ t['id'] }}</td>
+                <td>
+                  <a href="{{ url_for('ticket_detail', ticket_id=t['id']) }}"
+                     class="ticket-link">{{ t['title'] }}</a>
+                  {% if t['assignee'] %}
+                    <div class="ticket-meta mt-1">
+                      <i class="bi bi-person"></i> {{ t['assignee'] }}
+                    </div>
+                  {% endif %}
+                </td>
+                <td>
+                  <span class="badge-priority priority-{{ t['priority'] }}">
+                    {{ t['priority'] }}
+                  </span>
+                </td>
+                <td>
+                  {% set sc = t['status'].replace(' ', '') %}
+                  <span class="badge-status status-{{ sc }}">{{ t['status'] }}</span>
+                </td>
+                <td class="ticket-meta">{{ t['category'] }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        {% else %}
+          <div class="empty-state">
+            <i class="bi bi-inbox"></i>
+            <h5>No tickets yet</h5>
+            <p>Create your first ticket to get started.</p>
+            <a href="{{ url_for('new_ticket') }}" class="btn btn-primary btn-sm mt-2">
+              <i class="bi bi-plus"></i> New Ticket
+            </a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Category breakdown -->
+  <div class="col-xl-4">
+    <div class="card h-100">
+      <div class="card-header">
+        <i class="bi bi-pie-chart" style="color:var(--accent)"></i>
+        By Category
+      </div>
+      <div class="card-body">
+        {% if stats.by_category %}
+          {% for row in stats.by_category %}
+            {% set pct = ((row['cnt'] / stats.total) * 100) | int if stats.total else 0 %}
+            <div class="mb-3">
+              <div class="d-flex justify-content-between mb-1">
+                <span style="font-size:13px; color:var(--text-muted);">{{ row['category'] }}</span>
+                <span class="mono" style="font-size:12px; color:var(--text-dim);">{{ row['cnt'] }}</span>
+              </div>
+              <div style="height:5px; background:var(--bg-raised); border-radius:3px; overflow:hidden;">
+                <div style="width:{{ pct }}%; height:100%; background:var(--accent); border-radius:3px;"></div>
+              </div>
+            </div>
+          {% endfor %}
+        {% else %}
+          <div class="empty-state" style="padding:30px 10px;">
+            <i class="bi bi-bar-chart" style="font-size:28px;"></i>
+            <p>No data yet</p>
+          </div>
+        {% endif %}
+
+        <div class="divider"></div>
+
+        <!-- Quick closed stat -->
+        <div class="d-flex align-items-center justify-content-between">
+          <span style="font-size:13px; color:var(--text-muted);">
+            <i class="bi bi-check-circle" style="color:var(--success); margin-right:6px;"></i>
+            Closed tickets
+          </span>
+          <span class="mono" style="font-size:14px; font-weight:600; color:var(--success);">
+            {{ stats.closed }}
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+{% endblock %}

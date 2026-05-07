@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}{% if mode == 'edit' %}Edit Ticket #{{ ticket['id'] }}{% else %}New Ticket{% endif %}{% endblock %}
+{% block page_title %}{% if mode == 'edit' %}Edit Ticket{% else %}New Ticket{% endif %}{% endblock %}
+{% block page_sub %}{% if mode == 'edit' %}#{{ ticket['id'] }} — {{ ticket['title'] }}{% else %}Submit a new support request{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+  <div class="col-lg-8 col-xl-7">
+
+    <!-- Breadcrumb -->
+    <nav style="margin-bottom:20px;">
+      <span style="font-size:13px; color:var(--text-muted);">
+        <a href="{{ url_for('ticket_list') }}"
+           style="color:var(--text-muted); text-decoration:none;">Tickets</a>
+        {% if mode == 'edit' %}
+          <span style="margin:0 6px; color:var(--text-dim);">/</span>
+          <a href="{{ url_for('ticket_detail', ticket_id=ticket['id']) }}"
+             style="color:var(--text-muted); text-decoration:none;">#{{ ticket['id'] }}</a>
+        {% endif %}
+        <span style="margin:0 6px; color:var(--text-dim);">/</span>
+        <span style="color:var(--text-primary);">
+          {% if mode == 'edit' %}Edit{% else %}New{% endif %}
+        </span>
+      </span>
+    </nav>
+
+    <div class="card">
+      <div class="card-header">
+        <i class="bi bi-{% if mode == 'edit' %}pencil{% else %}plus-circle{% endif %}"
+           style="color:var(--accent)"></i>
+        {% if mode == 'edit' %}Edit Ticket #{{ ticket['id'] }}{% else %}Create New Ticket{% endif %}
+      </div>
+
+      <div class="card-body">
+        <form method="POST" novalidate>
+          {{ form.hidden_tag() }}  {# CSRF token -- security bestie #}
+
+          <!-- Title -->
+          <div class="mb-4">
+            {{ form.title.label(class="form-label") }}
+            {{ form.title(class="form-control" + (" is-invalid" if form.title.errors else "")) }}
+            {% for err in form.title.errors %}
+              <div class="invalid-feedback">{{ err }}</div>
+            {% endfor %}
+          </div>
+
+          <!-- Description -->
+          <div class="mb-4">
+            {{ form.description.label(class="form-label") }}
+            {{ form.description(class="form-control" + (" is-invalid" if form.description.errors else "")) }}
+            {% for err in form.description.errors %}
+              <div class="invalid-feedback">{{ err }}</div>
+            {% endfor %}
+          </div>
+
+          <!-- Priority + Category (side by side) -->
+          <div class="row g-3 mb-4">
+            <div class="col-sm-6">
+              {{ form.priority.label(class="form-label") }}
+              {{ form.priority(class="form-select" + (" is-invalid" if form.priority.errors else "")) }}
+              {% for err in form.priority.errors %}
+                <div class="invalid-feedback">{{ err }}</div>
+              {% endfor %}
+            </div>
+            <div class="col-sm-6">
+              {{ form.category.label(class="form-label") }}
+              {{ form.category(class="form-select" + (" is-invalid" if form.category.errors else "")) }}
+              {% for err in form.category.errors %}
+                <div class="invalid-feedback">{{ err }}</div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <!-- Status (edit only) + Assignee -->
+          <div class="row g-3 mb-4">
+            {% if mode == 'edit' %}
+            <div class="col-sm-6">
+              {{ form.status.label(class="form-label") }}
+              {{ form.status(class="form-select" + (" is-invalid" if form.status.errors else "")) }}
+              {% for err in form.status.errors %}
+                <div class="invalid-feedback">{{ err }}</div>
+              {% endfor %}
+            </div>
+            <div class="col-sm-6">
+            {% else %}
+            <div class="col-12">
+            {% endif %}
+              {{ form.assignee.label(class="form-label") }}
+              {{ form.assignee(class="form-control" + (" is-invalid" if form.assignee.errors else "")) }}
+              {% for err in form.assignee.errors %}
+                <div class="invalid-feedback">{{ err }}</div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <!-- Action buttons -->
+          <div class="divider"></div>
+          <div class="d-flex gap-2 justify-content-end">
+            {% if mode == 'edit' %}
+              <a href="{{ url_for('ticket_detail', ticket_id=ticket['id']) }}"
+                 class="btn btn-outline">Cancel</a>
+              <button type="submit" class="btn btn-primary">
+                <i class="bi bi-check-lg"></i> Save Changes
+              </button>
+            {% else %}
+              <a href="{{ url_for('ticket_list') }}" class="btn btn-outline">Cancel</a>
+              <button type="submit" class="btn btn-primary">
+                <i class="bi bi-plus-lg"></i> Create Ticket
+              </button>
+            {% endif %}
+          </div>
+
+        </form>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+{% endblock %}

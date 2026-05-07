@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+
+{% block title %}Tickets{% endblock %}
+{% block page_title %}All Tickets{% endblock %}
+{% block page_sub %}{{ tickets | length }} ticket(s){% endblock %}
+
+{% block content %}
+
+<div class="section-header">
+  <div>
+    <div class="section-title">Tickets</div>
+    <div class="section-sub">Browse, filter, and manage all support tickets</div>
+  </div>
+  <a href="{{ url_for('new_ticket') }}" class="btn btn-primary">
+    <i class="bi bi-plus-lg"></i> New Ticket
+  </a>
+</div>
+
+<!-- ── Filter bar ── -->
+<form method="GET" action="{{ url_for('ticket_list') }}">
+  <div class="filter-bar">
+    <div class="form-group">
+      <label class="form-label">Search</label>
+      {{ form.search(class="form-control") }}
+    </div>
+    <div class="form-group">
+      <label class="form-label">Status</label>
+      {{ form.status(class="form-select") }}
+    </div>
+    <div class="form-group">
+      <label class="form-label">Priority</label>
+      {{ form.priority(class="form-select") }}
+    </div>
+    <div class="form-group">
+      <label class="form-label">Category</label>
+      {{ form.category(class="form-select") }}
+    </div>
+    <div style="display:flex; gap:8px; align-items:flex-end;">
+      <button type="submit" class="btn btn-primary btn-sm">
+        <i class="bi bi-funnel"></i> Filter
+      </button>
+      <a href="{{ url_for('ticket_list') }}" class="btn btn-outline btn-sm">
+        <i class="bi bi-x"></i> Clear
+      </a>
+    </div>
+  </div>
+</form>
+
+<!-- ── Ticket table ── -->
+<div class="card">
+  <div class="card-body" style="padding:0;">
+    {% if tickets %}
+      <table class="ticket-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Title</th>
+            <th>Priority</th>
+            <th>Status</th>
+            <th>Category</th>
+            <th>Assignee</th>
+            <th>Created</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for t in tickets %}
+          <tr>
+            <td class="ticket-id">#{{ t['id'] }}</td>
+
+            <td>
+              <a href="{{ url_for('ticket_detail', ticket_id=t['id']) }}"
+                 class="ticket-link">{{ t['title'] }}</a>
+            </td>
+
+            <td>
+              <span class="badge-priority priority-{{ t['priority'] }}">
+                {{ t['priority'] }}
+              </span>
+            </td>
+
+            <td>
+              {% set sc = t['status'].replace(' ', '') %}
+              <span class="badge-status status-{{ sc }}">{{ t['status'] }}</span>
+            </td>
+
+            <td class="ticket-meta">{{ t['category'] }}</td>
+
+            <td class="ticket-meta">
+              {% if t['assignee'] %}
+                <i class="bi bi-person" style="margin-right:3px;"></i>{{ t['assignee'] }}
+              {% else %}
+                <span style="color:var(--text-dim);">—</span>
+              {% endif %}
+            </td>
+
+            <td class="ticket-meta mono" style="font-size:12px;">
+              {{ t['created_at'][:10] }}
+            </td>
+
+            <td>
+              <a href="{{ url_for('ticket_detail', ticket_id=t['id']) }}"
+                 class="btn btn-outline btn-xs">View</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+    {% else %}
+      <div class="empty-state">
+        <i class="bi bi-inbox"></i>
+        <h5>No tickets found</h5>
+        <p>Try adjusting your filters or create a new ticket.</p>
+        <a href="{{ url_for('new_ticket') }}" class="btn btn-primary btn-sm mt-2">
+          <i class="bi bi-plus"></i> New Ticket
+        </a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+{% endblock %}
